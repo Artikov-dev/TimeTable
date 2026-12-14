@@ -3,7 +3,7 @@
  * Strategiya: o'z fayllarimiz uchun "avval tarmoq, bo'lmasa kesh" — yangi deploy darhol ko'rinadi,
  * internet yo'q bo'lsa oxirgi saqlangan nusxa ochiladi.
  */
-const CACHE = 'timetable-v2';
+const CACHE = 'timetable-v3';
 const SHELL = [
   '/',
   '/styles.css',

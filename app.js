@@ -76,7 +76,8 @@
       camKeyTitle: 'Kirish kaliti', camKeyText: "Kamera faqat ruxsatli xodimlar uchun. Ma'muriyat bergan kalitni kiriting.",
       camKeyPh: 'Kalit', camKeySubmit: 'Kirish', camKeyWrong: "Kalit noto'g'ri", camKeyForget: 'Kalitni unutish',
       camError: "Kameraga ulanib bo'lmadi. Birozdan keyin qayta urinib ko'ring.", camLoading: 'Ulanmoqda…',
-      camUpdated: 'Yangilandi: {t}', camPrivacy: "Faqat ruxsatli xodimlar uchun", camOpen: 'Kamerani ochish'
+      camUpdated: 'Yangilandi: {t}', camPrivacy: "Faqat ruxsatli xodimlar uchun", camOpen: 'Kamerani ochish',
+      camFullscreen: "To'liq ekran (F)", camExitFullscreen: "To'liq ekrandan chiqish (Esc)"
     },
     en: {
       navSubtext: 'Semester 1 • Timetable',
@@ -130,7 +131,8 @@
       camKeyTitle: 'Access key', camKeyText: 'Camera access is for authorized staff only. Enter the key provided by administration.',
       camKeyPh: 'Key', camKeySubmit: 'Enter', camKeyWrong: 'Wrong key', camKeyForget: 'Forget key',
       camError: 'Could not reach the camera. Please try again shortly.', camLoading: 'Connecting…',
-      camUpdated: 'Updated: {t}', camPrivacy: 'Authorized staff only', camOpen: 'Open camera'
+      camUpdated: 'Updated: {t}', camPrivacy: 'Authorized staff only', camOpen: 'Open camera',
+      camFullscreen: 'Fullscreen (F)', camExitFullscreen: 'Exit fullscreen (Esc)'
     }
   };
 
@@ -862,6 +864,7 @@
     if (!backdrop.classList.contains('is-open')) return;
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
+    exitCameraFullscreen();
     stopCamera();
     state.modalLesson = null;
     if (state.modalReturnFocus && document.contains(state.modalReturnFocus)) state.modalReturnFocus.focus();
@@ -894,6 +897,64 @@
   const cameraAvailable = (room) => state.camera.configured && state.camera.rooms.has(camRoomKey(room));
   const CAM_ICON_OFF = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 
+  const FS_ICON_ENTER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+  const FS_ICON_EXIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+
+  // ---- To'liq ekran: Fullscreen API, bo'lmasa (iPhone) CSS orqali butun ekran ----
+  const cameraFrameEl = () => document.querySelector('#cameraPanel .camera-frame');
+  const nativeFsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const isPseudoFs = () => { const f = cameraFrameEl(); return Boolean(f && f.classList.contains('is-pseudo-fs')); };
+  const isCameraFullscreen = () => { const f = cameraFrameEl(); return Boolean(f && (nativeFsElement() === f || isPseudoFs())); };
+
+  function setPseudoFs(on) {
+    const f = cameraFrameEl();
+    if (f) f.classList.toggle('is-pseudo-fs', on);
+    $('lessonModalBackdrop').classList.toggle('cam-fs-active', on);
+    document.body.classList.toggle('no-scroll', on);
+    updateFsButton();
+  }
+
+  async function enterCameraFullscreen() {
+    const f = cameraFrameEl();
+    if (!f) return;
+    const req = f.requestFullscreen || f.webkitRequestFullscreen;
+    try {
+      if (!req) throw new Error('unsupported');
+      await req.call(f);
+      // Telefonda gorizontal holatga o'tkazishga urinish (qo'llamasa — jim o'tamiz)
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+    } catch (e) {
+      setPseudoFs(true);
+    }
+    updateFsButton();
+  }
+
+  function exitCameraFullscreen() {
+    if (isPseudoFs()) setPseudoFs(false);
+    const el = nativeFsElement();
+    if (el && el.classList && el.classList.contains('camera-frame')) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    }
+    if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) { /* */ } }
+    $('lessonModalBackdrop').classList.remove('cam-fs-active');
+    document.body.classList.remove('no-scroll');
+  }
+
+  function toggleCameraFullscreen() {
+    if (isCameraFullscreen()) exitCameraFullscreen(); else enterCameraFullscreen();
+  }
+
+  function updateFsButton() {
+    const btn = $('cameraFsBtn');
+    if (!btn) return;
+    const on = isCameraFullscreen();
+    btn.innerHTML = on ? FS_ICON_EXIT : FS_ICON_ENTER;
+    const label = on ? t('camExitFullscreen') : t('camFullscreen');
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
+
   async function loadCameraStatus() {
     try {
       const res = await fetch('/api/camera?status=1', { cache: 'no-store' });
@@ -922,7 +983,7 @@
     const open = forceOpen === true ? true : panel.hidden;
     panel.hidden = !open;
     $('cameraToggleBtn').setAttribute('aria-expanded', String(open));
-    if (open) renderCameraPanel(); else stopCamera();
+    if (open) renderCameraPanel(); else { exitCameraFullscreen(); stopCamera(); }
   }
 
   function cameraFrameHtml(room, badge, inner, footer) {
@@ -932,6 +993,7 @@
         <span class="cam-corner cam-tl">${esc(room)}</span>
         <span class="cam-corner cam-tr ${badge.cls}">${esc(badge.text)}</span>
         <span class="cam-corner cam-bl" id="cameraStamp">${esc(footer)}</span>
+        <button type="button" class="cam-fs-btn" id="cameraFsBtn" title="${esc(t('camFullscreen'))}" aria-label="${esc(t('camFullscreen'))}">${FS_ICON_ENTER}</button>
       </div>
       <p class="camera-note">🔒 ${esc(t('camPrivacy'))}</p>`;
   }
@@ -941,6 +1003,7 @@
     if (!l) return;
     const panel = $('cameraPanel');
     stopCamera();
+    if (isPseudoFs()) setPseudoFs(false);
 
     if (!cameraAvailable(l.room)) {
       panel.innerHTML = cameraFrameHtml(l.room, { cls: 'is-offline', text: t('camOffline') }, `
@@ -1292,14 +1355,29 @@
       state.camError = '';
       renderCameraPanel();
     });
+    $('cameraPanel').addEventListener('dblclick', (e) => {
+      if (e.target.closest('.camera-frame') && !e.target.closest('#cameraFsBtn')) toggleCameraFullscreen();
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, updateFsButton));
     $('cameraPanel').addEventListener('click', (e) => {
+      if (e.target.closest('#cameraFsBtn')) { toggleCameraFullscreen(); return; }
       if (e.target.id !== 'cameraForgetBtn') return;
       try { localStorage.removeItem(STORE.camKey); } catch (err) { /* */ }
       renderCameraPanel();
     });
     $('modalCopyBtn').addEventListener('click', () => { if (state.modalLesson) copyText(lessonText(state.modalLesson)); });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        // Avval to'liq ekrandan chiqamiz, modalni yopmaymiz
+        if (isPseudoFs()) { setPseudoFs(false); return; }
+        if (nativeFsElement()) return;
+        closeModal();
+      }
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !e.target.matches('input, textarea, select') && cameraFrameEl() && !$('cameraPanel').hidden) {
+        e.preventDefault();
+        toggleCameraFullscreen();
+      }
       trapFocus(e);
     });
 
