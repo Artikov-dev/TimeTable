@@ -1,65 +1,62 @@
-# 🎓 24-310 (EN) — Modern TimeTable Web App
+# 🎓 TimeTable — Dars Jadvali
 
-> **3-kurs • 1-semestr rasmiy dars jadvali portali.**  
-> Ultra-zamonaviy, yuqori kontrastli qora va oq (monochrome) dizayndagi interaktiv veb-ilova.
+Universitetning barcha guruhlari (1–4 kurs, 52 guruh) uchun zamonaviy dars jadvali.
+Ma'lumot to'g'ridan-to'g'ri [Google Sheets](https://docs.google.com/spreadsheets/d/15WaaKu0J5bfssa3Z5whWSCl1tJ7HeQlz3xa6AgyM0ic)'dan olinadi — jadval o'zgarsa, sayt ham o'zi yangilanadi.
 
-![License](https://img.shields.io/badge/license-MIT-black)
-![Cohort](https://img.shields.io/badge/Cohort-24--310%20(EN)-white?style=flat&color=black)
-![Semester](https://img.shields.io/badge/Semester-1st%20(3rd%20Year)-white?style=flat&color=black)
+## ⚡ Imkoniyatlar
 
----
+- **Guruh tanlash** — istalgan guruh; havola orqali ulashish: `/?g=24-310`
+- **Birga o'qiydigan guruhlar** — har bir darsda va umumiy ro'yxatda (masalan, 24-307 ↔ 24-306)
+- **Jonli holat** — hozirgi dars, tugashigacha / keyingi darsgacha vaqt, progress chizig'i
+- **4 xil ko'rinish** — Kartalar (tanaffuslar bilan), Matritsa ("hozir" belgisi bilan), Fanlar, **Xonalar** (qaysi xonada qaysi guruh, bo'sh xonalar)
+- **Eslatmalar** — darsdan 10 daqiqa oldin bildirishnoma (sayt/ilova ochiq bo'lganda)
+- **PWA** — telefonga ilova sifatida o'rnatiladi, internetsiz ham ochiladi
+- **Eksport** — `.ics` (semestr oxirigacha, 10 daqiqalik eslatma bilan), Google Calendar, matn nusxasi, chop etish
+- **UZ / EN**, qora / oq mavzu, klaviatura bilan boshqarish
 
-## ⚡ Asosiy Xususiyatlar
+## 🗂 Tuzilma
 
-- 🌑 **Yuqori Kontrastli Qora & Oq Estetika**: Chuqur qora (`#050507`), sof oq (`#ffffff`), monoxrom piktogrammalar va glassmorphic elementlar.
-- ⏱️ **Jonli Toshkent Vaqti & Status Hisoblagichi**: Ayni paytda dars bormi yoki tanaffusmi aniqlaydi, keyingi darsgacha qolgan vaqtni (soat, daqiqa, soniya) real vaqtda sanaydi.
-- 🗓️ **Ko'p Rejimli Ko'rinish**:
-  - **Kartalar Ko'rinishi (Cards View)**: Kunlar kesimida zamonaviy interaktiv kartochkalar.
-  - **Haftalik Matritsa (Weekly Matrix)**: 1-7 juftliklar bo'yicha to'liq jadval katakchalari.
-  - **Fanlar & O'qituvchilar (Subjects Directory)**: Fanlar bo'yicha to'liq taqsimot va soatlar statistikasi.
-- 🔍 **Tezkor Jonli Qidiruv & Filtrlar**: Fan nomi, o'qituvchi yoki auditoriya xonasi bo'yicha bir zumda saralash.
-- 📅 **Taqvim Integratsiyasi**:
-  - `.ics` formatida eksport qilib Apple Calendar, Google Calendar va Outlook-ga bir bosishda import qilish.
-  - Har bir dars uchun to'g'ridan-to'g'ri Google Calendar havolasi.
-- 📋 **Nusxa Olish & Chop Etish**: Telegram/WhatsApp uchun qulay formatdagi matn nusxasi va printer/PDF uchun maxsus A4 uslubi.
-- 🌐 **Ikki Tilli Interfeys**: O'zbekcha va Inglizcha to'liq lokalizatsiya.
+| Fayl | Vazifasi |
+| --- | --- |
+| `index.html`, `styles.css`, `app.js` | Sayt |
+| `lib/parser.js` | Sheets CSV → JSON parser (API va skript uchun umumiy) |
+| `api/timetable.js` | Vercel funksiyasi: `GET /api/timetable` — jonli ma'lumot (10 daqiqa keshlanadi) |
+| `timetable_data.json` | Zaxira nusxa (API ishlamasa) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | PWA |
+| `scripts/build-data.js` | Zaxira nusxani yangilash |
+| `scripts/dev-server.js` | Lokal server |
 
----
+## 🛠 Ishlatish
 
-## 📚 24-310 (EN) Haftalik Darslari Taqsimoti
-
-| Kun | Para & Vaqt | Fan Nomi | Turi | O'qituvchi | Auditoriya | Birgalikda |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Payshanba** | 6. 16:30 - 17:50 | Internet of Things | Ma'ruza | Rezayei Sardareh | 238 Lecture Room | 24-309 |
-| **Payshanba** | 7. 18:00 - 19:20 | Internet of Things | Ma'ruza | Rezayei Sardareh | 234 Lecture Room | 24-309 |
-| **Shanba** | 2. 09:30 - 10:50 | Advanced Programming | Amaliyot | Islomboyev Botir | 227 Room | 24-310 |
-| **Shanba** | 3. 11:00 - 12:20 | Advanced Programming | Amaliyot | Islomboyev Botir | 227 Room | 24-310 |
-| **Shanba** | 4. 13:30 - 14:50 | Advanced Programming | Amaliyot | Islomboyev Botir | 227 Room | 24-310 |
-| **Shanba** | 5. 15:00 - 16:20 | Advanced Programming | Ma'ruza | Islomboyev Botir | 133 Lecture Room | 24-310, 311, 312 |
-| **Shanba** | 6. 16:30 - 17:50 | Risk Analysis & Systems Testing | Ma'ruza | Vacancy RAST | 236 Lecture Room | 24-309 |
-| **Yakshanba** | 2. 09:30 - 10:50 | Advanced Programming | Amaliyot | Islomboyev Botir | 227 Room | 24-310 |
-| **Yakshanba** | 3. 11:00 - 12:20 | Advanced Programming | Ma'ruza | Islomboyev Botir | 133 Lecture Room | 24-310, 311, 312 |
-| **Yakshanba** | 4. 13:30 - 14:50 | Falsafa | Ma'ruza | Toshev Suhrob | 323 Lecture Room | 24-309 |
-| **Yakshanba** | 5. 15:00 - 16:20 | Falsafa | Ma'ruza | Toshev Suhrob | 238 Lecture Room | 24-309 |
-| **Yakshanba** | 6. 16:30 - 17:50 | Digital Sustainability | Ma'ruza | G'ulomov Abdulaziz | 236 Lecture Room | 24-309 |
-
----
-
-## 🚀 Ishga Tushirish
-
-Istalgan statik server orqali ochish mumkin:
 ```bash
-# Python orqali:
-python -m http.server 8080
-
-# Yoki Vercel orqali:
-vercel
+node scripts/dev-server.js      # http://localhost:3000 (API bilan)
+node scripts/build-data.js      # timetable_data.json'ni Sheets'dan yangilash
 ```
 
-Brauzerda `http://localhost:8080` manzilini oching.
+Deploy: Vercel'ga push qilinsa, `api/` papkasi avtomatik serverless funksiyaga aylanadi.
 
----
+## ⚙️ Sozlamalar (`app.js` boshida)
 
-## 🔗 Manba
+- `DEFAULT_GROUP` — birinchi ochilganda ko'rsatiladigan guruh
+- `SEMESTER_END` — taqvimdagi takrorlanish tugash sanasi
+- `NOTIFY_LEAD_MIN` — eslatma necha daqiqa oldin
 
-- [Google Sheets Timetable 2026/2027 (gid=1515179202)](https://docs.google.com/spreadsheets/u/0/d/15WaaKu0J5bfssa3Z5whWSCl1tJ7HeQlz3xa6AgyM0ic/htmlview?pru=AAABoSDbE3c*DDuBruXD18lC9NAGFjCMJA#gid=1515179202)
+## 📹 Xona kamerasini ulash (Hikvision)
+
+UI tayyor: hozircha har bir xonada "Kamera hali ulanmagan" ko'rinishi chiqadi. Quyidagi o'zgaruvchilar
+**Vercel → Settings → Environment Variables** ga kiritilib, qayta deploy qilinsa — kamera avtomatik ishlaydi
+(kod o'zgartirish shart emas). Parollarni hech qachon kodga yoki chatga yozmang.
+
+| O'zgaruvchi | Misol | Izoh |
+| --- | --- | --- |
+| `HIK_HOST` | `https://cam.example.uz:8443` | NVR/kamera manzili (internetdan ochiladigan bo'lishi kerak) |
+| `HIK_USER` / `HIK_PASS` | `viewer` / `••••` | Faqat **ko'rish** huquqli foydalanuvchi |
+| `CAMERA_MAP` | `{"227":"101","133":"201"}` | Xona raqami → NVR kanali (`101` = 1-kanal). Alohida kamera: `{"234":{"host":"https://…","channel":"101"}}` |
+| `CAMERA_ACCESS_KEY` | uzun tasodifiy satr | Kirish kaliti — faqat ruxsatli xodimlarga. Kalitsiz tasvir umuman berilmaydi |
+| `HIK_INSECURE_TLS` | `1` | Kamerada o'zi imzolagan sertifikat bo'lsa |
+
+Ishlash tartibi: `/api/camera` Hikvision ISAPI (`/ISAPI/Streaming/channels/<kanal>/picture`) dan Digest auth bilan
+surat oladi, sayt uni har 2 soniyada yangilaydi. Login/parol faqat serverda qoladi, brauzerga bormaydi.
+⚠️ Ulashdan oldin universitet ma'muriyatining rasmiy ruxsati bo'lishi shart (shaxsga doir ma'lumotlar).
+
+Sheets varaqlari yoki tuzilmasi o'zgarsa — `lib/parser.js` dagi `COURSES` ro'yxatini yangilang.
